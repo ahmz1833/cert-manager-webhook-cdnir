@@ -6,24 +6,23 @@ metadata:
   labels:
     app.kubernetes.io/name: {{ include "cert-manager-webhook-cdnir.name" . }}
 ---
+# An Issuer keeps its API token in its own namespace, which can be any namespace.
 apiVersion: rbac.authorization.k8s.io/v1
-kind: Role
+kind: ClusterRole
 metadata:
   name: {{ include "cert-manager-webhook-cdnir.fullname" . }}:secret-reader
-  namespace: {{ .Values.certManager.namespace }}
 rules:
   - apiGroups: [""]
     resources: ["secrets"]
-    verbs: ["get", "watch"]
+    verbs: ["get"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
-kind: RoleBinding
+kind: ClusterRoleBinding
 metadata:
   name: {{ include "cert-manager-webhook-cdnir.fullname" . }}:secret-reader
-  namespace: {{ .Values.certManager.namespace }}
 roleRef:
   apiGroup: rbac.authorization.k8s.io
-  kind: Role
+  kind: ClusterRole
   name: {{ include "cert-manager-webhook-cdnir.fullname" . }}:secret-reader
 subjects:
   - kind: ServiceAccount

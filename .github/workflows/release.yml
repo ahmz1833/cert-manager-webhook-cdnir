@@ -55,6 +55,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      packages: write
 
     steps:
       - name: Check out repository
@@ -67,6 +68,11 @@ jobs:
         run: |
           mkdir -p .cr-release-packages
           helm package deploy/helm --destination .cr-release-packages
+
+      - name: Push Helm Chart to GHCR
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | helm registry login ghcr.io --username "${{ github.actor }}" --password-stdin
+          helm push .cr-release-packages/*.tgz oci://ghcr.io/${{ github.repository_owner }}/charts
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2

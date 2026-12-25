@@ -24,7 +24,8 @@ This webhook solver allows [cert-manager](https://cert-manager.io/) to solve ACM
 
 ### Method A: Install via Helm (Recommended)
 ```bash
-helm install cert-manager-webhook-cdnir ./deploy/helm \
+helm install cert-manager-webhook-cdnir \
+  oci://ghcr.io/ahmz1833/charts/cert-manager-webhook-cdnir --version 1.1.0 \
   --namespace cert-manager \
   --set groupName="acme.cdn.ir"
 ```
@@ -70,6 +71,8 @@ spec:
                 name: cdnir-api-token
                 key: token
 ```
+
+A `ClusterIssuer` reads its token from the `cert-manager` namespace. A namespaced `Issuer` takes the same `solvers` and reads the token from its own namespace, so each team can use its own CDN.ir account.
 
 Apply the ClusterIssuer:
 ```bash
